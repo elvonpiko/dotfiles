@@ -1,0 +1,14 @@
+*~
+*.swp
+.DS_Store
+.direnv/
+nvim.log
+.claude/
+.cursor/
+
+# Per-machine i3 overrides. Copy the .example files to create them.
+i3/.config/i3/apps.local.conf
+i3/.config/i3/roles.local.conf
+
+# Plugin checkout. bootstrap.sh pins the tag.
+tmux/.config/tmux/plugins/
