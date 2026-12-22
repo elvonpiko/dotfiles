@@ -1,0 +1,145 @@
+# i3 config
+# Programs live in roles.conf. Per-machine command overrides live in
+# roles.local.conf. Workspace classes live in apps.conf.
+
+set $mod Mod1
+
+include apps.conf
+include apps.local.conf
+
+# Title font. Other machines need this face installed:
+# Debian/Ubuntu: fonts-ubuntu    Arch: ttf-ubuntu-font-family
+font pango:Ubuntu Mono 14
+
+# Catppuccin Mocha. Same palette as Kitty, tmux, Neovim, and Starship.
+set $bg        #1e1e2e
+set $bg-alt    #181825
+set $surface   #313244
+set $overlay   #45475a
+set $text      #cdd6f4
+set $muted     #a6adc8
+set $accent    #cba6f7
+set $urgent    #f38ba8
+set $ok        #a6e3a1
+
+client.focused          $accent $bg     $text  $accent $accent
+client.focused_inactive $overlay $bg-alt $muted $overlay $overlay
+client.unfocused        $overlay $bg-alt $muted $overlay $overlay
+client.urgent           $urgent $bg     $text  $urgent $urgent
+client.placeholder      $overlay $bg     $text  $overlay $overlay
+client.background       $bg
+
+# Autostart
+exec --no-startup-id dex --autostart --environment i3
+exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork
+exec --no-startup-id nm-applet
+exec_always --no-startup-id bash -c 'command -v nitrogen >/dev/null && exec nitrogen --restore'
+exec_always --no-startup-id bash -c 'command -v picom >/dev/null && exec picom --config ~/.config/picom/picom.conf'
+
+# Volume
+set $refresh_i3status killall -SIGUSR1 i3status
+bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +10% && $refresh_i3status
+bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -10% && $refresh_i3status
+bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle && $refresh_i3status
+bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle && $refresh_i3status
+
+# Terminal. apps.conf assigns every kitty window to workspace 2.
+bindsym $mod+Return exec --no-startup-id ~/.config/i3/workspace_attacher.sh launch terminal
+
+# Window management
+floating_modifier $mod
+bindsym $mod+Shift+q kill
+bindsym $mod+d exec --no-startup-id dmenu_run
+
+# Focus. These are i3's j k l ; directions: left, down, up, right.
+bindsym $mod+j focus left
+bindsym $mod+k focus down
+bindsym $mod+l focus up
+bindsym $mod+semicolon focus right
+
+# Move
+bindsym $mod+Shift+j move left
+bindsym $mod+Shift+k move down
+bindsym $mod+Shift+l move up
+bindsym $mod+Shift+semicolon move right
+
+# Layout
+bindsym $mod+h split h
+bindsym $mod+v split v
+bindsym $mod+f fullscreen toggle
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+e layout toggle split
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+space focus mode_toggle
+
+# Fixed workspaces. The key switches to the workspace and focuses that role.
+bindsym $mod+1 exec --no-startup-id ~/.config/i3/workspace_attacher.sh focus 1 browser
+bindsym $mod+2 exec --no-startup-id ~/.config/i3/workspace_attacher.sh focus 2 terminal
+bindsym $mod+4 exec --no-startup-id ~/.config/i3/workspace_attacher.sh focus 4 files
+bindsym $mod+8 exec --no-startup-id ~/.config/i3/workspace_attacher.sh focus 8 editor
+
+# Plain workspaces.
+bindsym $mod+3 workspace 3
+bindsym $mod+5 workspace 5
+bindsym $mod+6 workspace 6
+bindsym $mod+7 workspace 7
+bindsym $mod+9 workspace 9
+bindsym $mod+0 workspace 10
+
+# Move the focused container.
+bindsym $mod+Shift+1 move container to workspace 1
+bindsym $mod+Shift+2 move container to workspace 2
+bindsym $mod+Shift+3 move container to workspace 3
+bindsym $mod+Shift+4 move container to workspace 4
+bindsym $mod+Shift+5 move container to workspace 5
+bindsym $mod+Shift+6 move container to workspace 6
+bindsym $mod+Shift+7 move container to workspace 7
+bindsym $mod+Shift+8 move container to workspace 8
+bindsym $mod+Shift+9 move container to workspace 9
+bindsym $mod+Shift+0 move container to workspace 10
+
+mode "resize" {
+    bindsym j resize shrink width 10 px
+    bindsym k resize grow height 10 px
+    bindsym l resize shrink height 10 px
+    bindsym semicolon resize grow width 10 px
+
+    bindsym Left resize shrink width 10 px
+    bindsym Down resize grow height 10 px
+    bindsym Up resize shrink height 10 px
+    bindsym Right resize grow width 10 px
+
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+    bindsym $mod+r mode "default"
+}
+bindsym $mod+r mode "resize"
+
+# System
+bindsym $mod+Shift+c reload
+bindsym $mod+Shift+r restart
+bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'Exit i3?' -B 'Yes' 'i3-msg exit'"
+
+# Media
+bindsym XF86AudioPlay exec playerctl play-pause
+bindsym XF86AudioNext exec playerctl next
+bindsym XF86AudioPrev exec playerctl previous
+
+# Screenshots
+bindsym Print exec flameshot gui
+
+bar {
+    status_command i3status
+    font pango:Ubuntu Mono 13
+    colors {
+        background $bg-alt
+        statusline $text
+        separator  $overlay
+        focused_workspace  $accent $accent $bg
+        active_workspace   $surface $surface $text
+        inactive_workspace $bg-alt $bg-alt $muted
+        urgent_workspace   $urgent $urgent $bg
+        binding_mode       $urgent $urgent $bg
+    }
+}

@@ -1,0 +1,19 @@
+# Machine overrides. Copy this file to roles.local.conf.
+# That file is gitignored. workspace_attacher.sh reads it after roles.conf.
+#
+# role_cmd[files]=nemo
+# role_class[files]=Nemo
+#
+# role_cmd[browser]=firefox
+# role_class[browser]=firefox
+#
+# role_cmd[editor]=codium
+# role_class[editor]=VSCodium
+#
+# role_cmd[terminal]=alacritty
+# role_class[terminal]=Alacritty
+#
+# Also add the matching assign in apps.local.conf so a window opened from
+# Alt+Return or dmenu lands on that workspace:
+#
+#   assign [class="Nemo"] 4

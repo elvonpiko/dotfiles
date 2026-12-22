@@ -1,0 +1,10 @@
+# Extra assign rules for this machine. Copy this file to apps.local.conf.
+# That file is gitignored. An assign here is added. It does not remove the
+# default in apps.conf.
+#
+# The program a key launches is roles.local.conf, not this file.
+#
+# assign [class="Nemo"] 4
+# assign [class="firefox"] 1
+# assign [class="VSCodium"] 8
+# assign [class="Alacritty"] 2
