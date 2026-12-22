@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Pick a project directory and attach or create a tmux session for it.
+# fd is "fd" on Arch and often "fdfind" on Debian/Ubuntu.
+
+set -euo pipefail
+
+if command -v fd >/dev/null 2>&1; then
+    fd_bin="fd"
+elif command -v fdfind >/dev/null 2>&1; then
+    fd_bin="fdfind"
+else
+    echo "tmux-sessionizer: install fd (package fd or fd-find)" >&2
+    exit 1
+fi
+
+roots=()
+for dir in \
+    "$HOME/work/builds" \
+    "$HOME/myprojects/builds" \
+    "$HOME/work" \
+    "$HOME/myprojects" \
+    "$HOME"
+do
+    if [[ -d "$dir" ]]; then
+        roots+=("$dir")
+    fi
+done
+
+if [[ ${#roots[@]} -eq 0 ]]; then
+    exit 0
+fi
+
+selected="$("$fd_bin" . --type d --max-depth 2 --hidden "${roots[@]}" | fzf)" || selected=""
+if [[ -z "$selected" ]]; then
+    exit 0
+fi
+
+selected_name="$(basename "$selected" | tr . _)"
+
+if [[ -z "${TMUX:-}" ]] && ! tmux ls >/dev/null 2>&1; then
+    exec tmux new-session -s "$selected_name" -c "$selected"
+fi
+
+if ! tmux has-session -t "$selected_name" 2>/dev/null; then
+    tmux new-session -ds "$selected_name" -c "$selected"
+fi
+
+tmux switch-client -t "$selected_name"

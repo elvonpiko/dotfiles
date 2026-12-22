@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Copy stdin to the system clipboard. Wayland, then X11.
+# Exit 0 even when no clipboard tool exists so copy-mode still finishes.
+
+if [[ -n "${WAYLAND_DISPLAY:-}" ]] && command -v wl-copy >/dev/null 2>&1; then
+    wl-copy
+elif [[ -n "${DISPLAY:-}" ]] && command -v xclip >/dev/null 2>&1; then
+    xclip -in -selection clipboard
+elif [[ -n "${DISPLAY:-}" ]] && command -v xsel >/dev/null 2>&1; then
+    xsel --clipboard --input
+else
+    cat >/dev/null
+fi
+
+exit 0
