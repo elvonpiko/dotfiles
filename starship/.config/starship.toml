@@ -1,0 +1,33 @@
+# Catppuccin Mocha prompt. Matches Kitty, tmux, Neovim, and i3.
+
+format = """
+[╭─](bold #f5e0dc)$username$directory$git_branch$git_status
+[╰─](bold #f5e0dc)$character"""
+
+add_newline = true
+
+[username]
+show_always = true
+style_user = "bold #f5c2e7"
+style_root = "bold #f38ba8"
+format = "[$user]($style)"
+
+[directory]
+style = "bold #cba6f7"
+format = " [ $path]($style)"
+truncation_length = 3
+truncate_to_repo = false
+
+[git_branch]
+symbol = " "
+style = "bold #89b4fa"
+format = " [$symbol$branch]($style)"
+
+[git_status]
+style = "bold #f9e2af"
+format = " [$all_status$ahead_behind]($style)"
+
+[character]
+success_symbol = "[❯](bold #a6e3a1)"
+error_symbol = "[❯](bold #f38ba8)"
+vimcmd_symbol = "[❮](bold #89b4fa)"
